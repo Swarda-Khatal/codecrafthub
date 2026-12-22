@@ -18,8 +18,6 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 import com.codecrafthub.model.Course;
-import com.codecrafthub.storage.JsonCourseStore.CourseStorageException;
-import com.codecrafthub.storage.JsonCourseStore.StoreData;
 
 
 @Component

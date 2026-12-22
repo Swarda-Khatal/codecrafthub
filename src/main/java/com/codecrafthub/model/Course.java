@@ -2,7 +2,6 @@ package com.codecrafthub.model;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,11 +12,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record Course(
-    // UUID id,
-    // String name,
-    // String description,
-    // LocalDate targetCompletionDate,
-
     // The service generates this value when creating a course.
     Long id,
 
@@ -36,8 +30,6 @@ public record Course(
         lenient = OptBoolean.FALSE
     )
     LocalDate targetDate,
-
-    // CourseStatus status
     // @Pattern matches the entire string, including case and spaces.
     @NotBlank(message = "status is required")
     @Pattern(
