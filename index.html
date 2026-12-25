@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeCraftHub: Your Learning Management Platform</title>
+<style>
+  :root {
+    --primary: #8B5CF6;
+    --primary-dark: #7C3AED;
+    --primary-light: #EDE9FE;
+    --success: #F59E0B;
+    --success-dark: #D97706;
+    --danger: #EF4444;
+    --danger-dark: #DC2626;
+    --bg: #F8F7FC;
+    --surface: #FFFFFF;
+    --text: #1F2937;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(31, 41, 55, 0.08), 0 4px 12px rgba(31, 41, 55, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 32px 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+  }
+  header h1 { font-size: 1.6rem; line-height: 1.2; }
+  header p { margin-top: 6px; opacity: 0.85; font-size: 0.95rem; }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .panel h2 { font-size: 1.15rem; margin-bottom: 16px; color: var(--primary-dark); }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field--full { grid-column: 1 / -1; }
+  label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  input, textarea, select {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  }
+  textarea { resize: vertical; min-height: 84px; }
+  .field-error { font-size: 0.8rem; color: var(--danger); display: none; }
+  .field.invalid input,
+  .field.invalid textarea,
+  .field.invalid select { border-color: var(--danger); }
+  .field.invalid .field-error { display: block; }
+
+  /* Buttons */
+  .btn {
+    font: inherit;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 3px solid rgba(139, 92, 246, 0.4); outline-offset: 2px; }
+  .btn--primary { background: var(--primary); color: #fff; }
+  .btn--primary:hover { background: var(--primary-dark); }
+  .btn--success { background: var(--success); color: #fff; }
+  .btn--success:hover { background: var(--success-dark); }
+  .btn--danger { background: var(--danger); color: #fff; }
+  .btn--danger:hover { background: var(--danger-dark); }
+  .btn--ghost { background: transparent; color: var(--text-muted); }
+  .btn--ghost:hover { background: var(--bg); color: var(--text); }
+  .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+  .btn--sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .page-spinner {
+    width: 40px; height: 40px;
+    border: 4px solid var(--primary-light);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 32px auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-row { text-align: center; padding: 24px; color: var(--text-muted); }
+
+  /* Toasts */
+  #toast-region {
+    position: fixed;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(92vw, 420px);
+  }
+  .toast {
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    animation: toast-in 0.25s ease;
+  }
+  .toast--success { background: #059669; }
+  .toast--error { background: var(--danger); }
+  .toast--out { opacity: 0; transition: opacity 0.3s; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+
+  /* Course table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: var(--bg);
+  }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: #FAF9FE; }
+  td.course-name { font-weight: 600; }
+  td.course-desc { max-width: 340px; color: var(--text-muted); font-size: 0.9rem; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status-badge--not-started { background: #F3F4F6; color: #4B5563; }
+  .status-badge--in-progress { background: var(--primary-light); color: var(--primary-dark); }
+  .status-badge--completed { background: #FEF3C7; color: #92400E; }
+
+  .empty-state { text-align: center; padding: 40px 16px; color: var(--text-muted); }
+  .empty-state strong { display: block; font-size: 1rem; color: var(--text); margin-bottom: 4px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 900;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: min(560px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .modal h3 { font-size: 1.1rem; margin-bottom: 16px; color: var(--primary-dark); }
+  .modal .form-grid { grid-template-columns: 1fr; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+  .confirm-box p { margin: 8px 0 0; color: var(--text-muted); }
+
+  /* Responsive: cards on small screens */
+  .course-card { display: none; }
+  @media (max-width: 640px) {
+    .table-wrap { display: none; }
+    .course-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .course-card .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .course-card .card-name { font-weight: 700; }
+    .course-card .card-desc { color: var(--text-muted); font-size: 0.9rem; }
+    .course-card .card-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .course-card .actions { margin-top: 6px; }
+    .panel { padding: 16px; }
+  }
+</style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+<div id="toast-region" aria-live="polite"></div>
+
+<div class="container">
+  <header>
+    <h1>CodeCraftHub: Your Learning Management Platform</h1>
+    <p>Plan, track, and complete your learning goals.</p>
+  </header>
+
+  <!-- Add Course -->
+  <section class="panel" aria-labelledby="add-heading">
+    <h2 id="add-heading">Add a New Course</h2>
+    <form id="add-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="add-name">Name *</label>
+          <input type="text" id="add-name" name="name" placeholder="e.g. JavaScript Fundamentals" />
+          <span class="field-error">Name is required.</span>
+        </div>
+        <div class="field">
+          <label for="add-target-date">Target Date *</label>
+          <input type="date" id="add-target-date" name="target_date" />
+          <span class="field-error">Target date is required.</span>
+        </div>
+        <div class="field">
+          <label for="add-status">Status *</label>
+          <select id="add-status" name="status">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <span class="field-error">Status is required.</span>
+        </div>
+        <div class="field field--full">
+          <label for="add-description">Description *</label>
+          <textarea id="add-description" name="description" placeholder="What will you learn in this course?"></textarea>
+          <span class="field-error">Description is required.</span>
+        </div>
+      </div>
+      <div style="margin-top: 16px;">
+        <button type="submit" class="btn btn--primary" id="add-submit">Add Course</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Course List -->
+  <section class="panel" aria-labelledby="list-heading">
+    <h2 id="list-heading">My Courses</h2>
+    <div id="course-list-container">
+      <div class="loading-row" id="list-loading" hidden><div class="page-spinner"></div>Loading courses…</div>
+      <div class="table-wrap" id="table-wrap" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Target Date</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="course-tbody"></tbody>
+        </table>
+      </div>
+      <div id="card-list"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <strong>No courses yet</strong>
+        Add your first course using the form above.
+      </div>
+      <div class="empty-state" id="list-error" hidden>
+        <strong>Could not load courses</strong>
+        <span id="list-error-message"></span>
+        <div style="margin-top: 12px;">
+          <button class="btn btn--primary btn--sm" id="retry-load">Retry</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+  <div class="modal">
+    <h3 id="edit-title">Edit Course</h3>
+    <form id="edit-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="edit-name">Name *</label>
+          <input type="text" id="edit-name" name="name" />
+          <span class="field-error">Name is required.</span>
+        </div>
+        <div class="field">
+          <label for="edit-target-date">Target Date *</label>
+          <input type="date" id="edit-target-date" name="target_date" />
+          <span class="field-error">Target date is required.</span>
+        </div>
+        <div class="field">
+          <label for="edit-status">Status *</label>
+          <select id="edit-status" name="status">
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <span class="field-error">Status is required.</span>
+        </div>
+        <div class="field">
+          <label for="edit-description">Description *</label>
+          <textarea id="edit-description" name="description"></textarea>
+          <span class="field-error">Description is required.</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--ghost" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn btn--success" id="edit-save">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal confirm-box">
+    <h3 id="confirm-title">Remove this course?</h3>
+    <p id="confirm-text"></p>
+    <p>This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" id="confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn--danger" id="confirm-delete">Remove</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var API_BASE = "http://localhost:8080/api/courses";
+  var STATUSES = ["Not Started", "In Progress", "Completed"];
+
+  var courses = [];
+  var editingId = null;
+  var deletingId = null;
+
+  /* ---------- Helpers ---------- */
+
+  function $(id) { return document.getElementById(id); }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function statusClass(status) {
+    switch (status) {
+      case "In Progress": return "status-badge--in-progress";
+      case "Completed": return "status-badge--completed";
+      default: return "status-badge--not-started";
+    }
+  }
+
+  function showToast(message, type) {
+    var region = $("toast-region");
+    var toast = document.createElement("div");
+    toast.className = "toast toast--" + (type === "success" ? "success" : "error");
+    toast.textContent = message;
+    region.appendChild(toast);
+    setTimeout(function () {
+      toast.classList.add("toast--out");
+      setTimeout(function () { toast.remove(); }, 350);
+    }, 3500);
+  }
+
+  function setButtonLoading(button, loading, loadingText) {
+    if (!button.dataset.originalLabel) {
+      button.dataset.originalLabel = button.textContent;
+    }
+    if (loading) {
+      button.disabled = true;
+      button.textContent = "";
+      var spinner = document.createElement("span");
+      spinner.className = "spinner";
+      button.appendChild(spinner);
+      button.appendChild(document.createTextNode(" " + (loadingText || "Saving…")));
+    } else {
+      button.disabled = false;
+      button.textContent = button.dataset.originalLabel;
+    }
+  }
+
+  /* ---------- API layer ---------- */
+
+  function apiRequest(path, options) {
+    options = options || {};
+    var config = {
+      method: options.method || "GET",
+      headers: { "Accept": "application/json" }
+    };
+    if (options.body !== undefined) {
+      config.headers["Content-Type"] = "application/json";
+      config.body = JSON.stringify(options.body);
+    }
+    return fetch(API_BASE + (path || ""), config).then(function (response) {
+      return response.text().then(function (text) {
+        var data = null;
+        if (text) {
+          try { data = JSON.parse(text); } catch (e) { data = null; }
+        }
+        if (!response.ok) {
+          var message = (data && (data.message || data.error)) || ("Request failed with status " + response.status);
+          var error = new Error(message);
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      });
+    });
+  }
+
+  function fetchCourses() {
+    return apiRequest("");
+  }
+
+  function createCourse(payload) {
+    return apiRequest("", { method: "POST", body: payload });
+  }
+
+  function updateCourse(id, payload) {
+    return apiRequest("/" + encodeURIComponent(id), { method: "PUT", body: payload });
+  }
+
+  function deleteCourse(id) {
+    return apiRequest("/" + encodeURIComponent(id), { method: "DELETE" });
+  }
+
+  /* ---------- Validation ---------- */
+
+  function validateForm(fields) {
+    var valid = true;
+    Object.keys(fields).forEach(function (key) {
+      var el = fields[key];
+      var wrap = el.closest(".field");
+      var value = el.value.trim();
+      var ok = value !== "";
+      if (ok) {
+        wrap.classList.remove("invalid");
+        el.setAttribute("aria-invalid", "false");
+      } else {
+        wrap.classList.add("invalid");
+        el.setAttribute("aria-invalid", "true");
+        valid = false;
+      }
+    });
+    return valid;
+  }
+
+  function clearValidation(fields) {
+    Object.keys(fields).forEach(function (key) {
+      var wrap = fields[key].closest(".field");
+      if (wrap) wrap.classList.remove("invalid");
+    });
+  }
+
+  /* ---------- Rendering ---------- */
+
+  function render() {
+    var tbody = $("course-tbody");
+    var cardList = $("card-list");
+    var tableWrap = $("table-wrap");
+    var emptyState = $("empty-state");
+    var loading = $("list-loading");
+
+    loading.hidden = true;
+
+    if (courses.length === 0) {
+      tableWrap.hidden = true;
+      cardList.innerHTML = "";
+      emptyState.hidden = false;
+      return;
+    }
+
+    emptyState.hidden = true;
+    tableWrap.hidden = false;
+
+    tbody.innerHTML = "";
+    cardList.innerHTML = "";
+
+    courses.forEach(function (course) {
+      var id = course.id;
+      var name = course.name || "";
+      var description = course.description || "";
+      var targetDate = formatDate(course.target_date);
+      var createdAt = formatDate(course.created_at);
+      var status = course.status || "Not Started";
+
+      // Table row
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td class='course-name'></td>" +
+        "<td class='course-desc'></td>" +
+        "<td></td>" +
+        "<td><span class='status-badge'></span></td>" +
+        "<td></td>" +
+        "<td><div class='actions'>" +
+          "<button type='button' class='btn btn--success btn--sm' data-action='edit'>Edit</button>" +
+          "<button type='button' class='btn btn--danger btn--sm' data-action='remove'>Remove</button>" +
+        "</div></td>";
+      tr.querySelector(".course-name").textContent = name;
+      tr.querySelector(".course-desc").textContent = description;
+      tr.children[2].textContent = targetDate;
+      var badge = tr.querySelector(".status-badge");
+      badge.textContent = status;
+      badge.classList.add(statusClass(status));
+      tr.children[4].textContent = createdAt;
+      tr.querySelector("[data-action='edit']").addEventListener("click", function () { openEditModal(id); });
+      tr.querySelector("[data-action='remove']").addEventListener("click", function () { openConfirmDelete(id); });
+      tbody.appendChild(tr);
+
+      // Mobile card
+      var card = document.createElement("div");
+      card.className = "course-card";
+      card.innerHTML =
+        "<div class='card-top'><span class='card-name'></span><span class='status-badge'></span></div>" +
+        "<span class='card-desc'></span>" +
+        "<span class='card-meta'></span>" +
+        "<div class='actions'>" +
+          "<button type='button' class='btn btn--success btn--sm' data-action='edit'>Edit</button>" +
+          "<button type='button' class='btn btn--danger btn--sm' data-action='remove'>Remove</button>" +
+        "</div>";
+      card.querySelector(".card-name").textContent = name;
+      var cardBadge = card.querySelector(".status-badge");
+      cardBadge.textContent = status;
+      cardBadge.classList.add(statusClass(status));
+      card.querySelector(".card-desc").textContent = description;
+      card.querySelector(".card-meta").textContent = "Target: " + targetDate + " · Created: " + createdAt;
+      card.querySelector("[data-action='edit']").addEventListener("click", function () { openEditModal(id); });
+      card.querySelector("[data-action='remove']").addEventListener("click", function () { openConfirmDelete(id); });
+      cardList.appendChild(card);
+    });
+  }
+
+  function loadCourses() {
+    $("list-error").hidden = true;
+    $("empty-state").hidden = true;
+    $("table-wrap").hidden = true;
+    $("card-list").innerHTML = "";
+    $("list-loading").hidden = false;
+
+    fetchCourses()
+      .then(function (data) {
+        courses = Array.isArray(data) ? data : (data && Array.isArray(data.courses) ? data.courses : []);
+        render();
+      })
+      .catch(function (error) {
+        $("list-loading").hidden = true;
+        $("list-error-message").textContent = error.message || "Something went wrong while loading courses.";
+        $("list-error").hidden = false;
+      });
+  }
+
+  /* ---------- Add course ---------- */
+
+  var addFields = {
+    name: $("add-name"),
+    description: $("add-description"),
+    target_date: $("add-target-date"),
+    status: $("add-status")
+  };
+
+  $("add-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!validateForm(addFields)) return;
+
+    var payload = {
+      name: addFields.name.value.trim(),
+      description: addFields.description.value.trim(),
+      target_date: addFields.target_date.value,
+      status: addFields.status.value
+    };
+
+    setButtonLoading($("add-submit"), true, "Adding…");
+    createCourse(payload)
+      .then(function () {
+        showToast("Course added successfully.", "success");
+        $("add-form").reset();
+        clearValidation(addFields);
+        return loadCourses();
+      })
+      .catch(function (error) {
+        showToast(error.message || "Failed to add the course. Please try again.", "error");
+      })
+      .then(function () {
+        setButtonLoading($("add-submit"), false);
+      });
+  });
+
+  /* ---------- Edit modal ---------- */
+
+  var editFields = {
+    name: $("edit-name"),
+    description: $("edit-description"),
+    target_date: $("edit-target-date"),
+    status: $("edit-status")
+  };
+
+  function openEditModal(id) {
+    var course = null;
+    for (var i = 0; i < courses.length; i++) {
+      if (String(courses[i].id) === String(id)) { course = courses[i]; break; }
+    }
+    if (!course) return;
+
+    editingId = id;
+    editFields.name.value = course.name || "";
+    editFields.description.value = course.description || "";
+    editFields.target_date.value = course.target_date ? String(course.target_date).slice(0, 10) : "";
+    editFields.status.value = STATUSES.indexOf(course.status) !== -1 ? course.status : "Not Started";
+    clearValidation(editFields);
+    $("edit-overlay").classList.add("open");
+    editFields.name.focus();
+  }
+
+  function closeEditModal() {
+    $("edit-overlay").classList.remove("open");
+    editingId = null;
+  }
+
+  $("edit-cancel").addEventListener("click", closeEditModal);
+  $("edit-overlay").addEventListener("click", function (event) {
+    if (event.target === $("edit-overlay")) closeEditModal();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeEditModal();
+      closeConfirmDelete();
+    }
+  });
+
+  $("edit-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (editingId === null) return;
+    if (!validateForm(editFields)) return;
+
+    var payload = {
+      name: editFields.name.value.trim(),
+      description: editFields.description.value.trim(),
+      target_date: editFields.target_date.value,
+      status: editFields.status.value
+    };
+
+    setButtonLoading($("edit-save"), true, "Saving…");
+    updateCourse(editingId, payload)
+      .then(function () {
+        showToast("Course updated successfully.", "success");
+        closeEditModal();
+        return loadCourses();
+      })
+      .catch(function (error) {
+        showToast(error.message || "Failed to update the course. Please try again.", "error");
+      })
+      .then(function () {
+        setButtonLoading($("edit-save"), false);
+      });
+  });
+
+  /* ---------- Delete confirmation ---------- */
+
+  function openConfirmDelete(id) {
+    var course = null;
+    for (var i = 0; i < courses.length; i++) {
+      if (String(courses[i].id) === String(id)) { course = courses[i]; break; }
+    }
+    deletingId = id;
+    $("confirm-text").textContent = course && course.name
+      ? 'You are about to remove "' + course.name + '".'
+      : "You are about to remove this course.";
+    $("confirm-overlay").classList.add("open");
+  }
+
+  function closeConfirmDelete() {
+    $("confirm-overlay").classList.remove("open");
+    deletingId = null;
+  }
+
+  $("confirm-cancel").addEventListener("click", closeConfirmDelete);
+  $("confirm-overlay").addEventListener("click", function (event) {
+    if (event.target === $("confirm-overlay")) closeConfirmDelete();
+  });
+
+  $("confirm-delete").addEventListener("click", function () {
+    if (deletingId === null) return;
+    setButtonLoading($("confirm-delete"), true, "Removing…");
+    deleteCourse(deletingId)
+      .then(function () {
+        showToast("Course removed successfully.", "success");
+        closeConfirmDelete();
+        return loadCourses();
+      })
+      .catch(function (error) {
+        showToast(error.message || "Failed to remove the course. Please try again.", "error");
+      })
+      .then(function () {
+        setButtonLoading($("confirm-delete"), false);
+      });
+  });
+
+  /* ---------- Init ---------- */
+
+  $("retry-load").addEventListener("click", loadCourses);
+  loadCourses();
+})();
+</script>
+</body>
+</html>
